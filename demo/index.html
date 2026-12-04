@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Litha Espresso — Démo du loader</title>
+    <style>
+        :root {
+            --bg: #faf7f2;
+            --card: #ffffff;
+            --text: #1e1916;
+            --muted: #6b5d54;
+            --green: #2e6f40;
+            --border: #e6dfd5;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 32px 16px;
+        }
+        .wrap {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+        .badge {
+            display: inline-block;
+            background: rgba(46, 111, 64, 0.12);
+            color: var(--green);
+            font-weight: 700;
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+        h1 { margin: 0 0 8px; font-size: clamp(26px, 5vw, 34px); }
+        p.lead { margin: 0 0 24px; color: var(--muted); line-height: 1.55; }
+        .hint { margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 24px rgba(30, 25, 22, 0.05);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        select, input[type="color"], input[type="text"] {
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-size: 14px;
+            background: #fff;
+        }
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        button {
+            border: none;
+            border-radius: 10px;
+            padding: 11px 16px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .btn-primary { background: var(--green); color: #fff; }
+        .btn-dark { background: #1e1916; color: #fff; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <span class="badge">Litha Espresso · Nuit de l'Info 2026</span>
+        <h1>Un café pendant que ça charge</h1>
+        <p class="lead">
+            Choisis ta boisson, règle la couleur et lance la machine. Cette démo montre les deux façons de faire avancer
+            le chargement.
+        </p>
+
+        <div class="card">
+            <div class="grid">
+                <label>
+                    Boisson
+                    <select id="drink">
+                        <option value="espresso">Espresso</option>
+                        <option value="lungo">Café Long</option>
+                        <option value="cappuccino">Cappuccino</option>
+                    </select>
+                </label>
+
+                <label>
+                    Couleur d'accent
+                    <input type="color" id="accent" value="#2e6f40" />
+                </label>
+
+                <label>
+                    Son de la machine
+                    <select id="sound">
+                        <option value="off">Sans son</option>
+                        <option value="on">Avec son</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="actions">
+                <button class="btn-primary" id="btn-indeterminate">
+                    Préparer un café · 3,5 s
+                </button>
+                <button class="btn-dark" id="btn-determinate">
+                    Voir la progression
+                </button>
+            </div>
+            <p class="hint">
+                Le premier bouton lance une animation courte. Le second fait avancer la barre par étapes jusqu'à la fin.
+                Le son reste coupé tant que tu ne l'actives pas.
+            </p>
+        </div>
+    </div>
+
+    <script type="module">
+        import { createCoffeeLoader } from '../src/index.js';
+
+        const loader = createCoffeeLoader({ autoCloseMs: 0 });
+
+        function currentOpts() {
+            return {
+                drink: document.getElementById('drink').value,
+                accentColor: document.getElementById('accent').value,
+                sound: document.getElementById('sound').value === 'on',
+            };
+        }
+
+        document.getElementById('btn-indeterminate').addEventListener('click', () => {
+            loader.start({ ...currentOpts(), indeterminate: true });
+            setTimeout(() => loader.complete(), 3500);
+        });
+
+        document.getElementById('btn-determinate').addEventListener('click', () => {
+            loader.setOptions(currentOpts());
+            let pct = 0;
+            loader.setProgress(0);
+            const timer = setInterval(() => {
+                pct += 10;
+                loader.setProgress(pct);
+                if (pct >= 100) clearInterval(timer);
+            }, 320);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "name": "@gamers-geek/litha-espresso-loader",
+  "version": "1.0.0",
+  "description": "Indicateur de chargement modal animé sous forme de machine à café Litha Espresso — autonome, accessible et zéro dépendance.",
+  "type": "module",
+  "main": "./src/index.js",
+  "module": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/loader.test.mjs"
+  },
+  "keywords": [
+    "loader",
+    "spinner",
+    "coffee",
+    "litha-espresso",
+    "modal",
+    "web-component",
+    "nuit-de-l-info"
+  ],
+  "license": "MIT"
+}
